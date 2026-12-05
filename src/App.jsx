@@ -2,6 +2,7 @@ import CentralComercial from "./CentralComercial.jsx";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { createClient } from "@supabase/supabase-js";
 import ComercialCliente from "./ComercialCliente.jsx";
+import PlacarMeta from "./PlacarMeta.jsx";
 import PaginaBaixas, { useBaixasPendentes } from "./PaginaBaixas.jsx";
 
 const SUPABASE_URL = "https://kptgtftvyiyxynxkpmaw.supabase.co";
@@ -3207,7 +3208,7 @@ export default function LeBlancCRM() {
             <div className="logo-sub">Pipeline de Vendas</div>
           </div>
           <nav className="nav">
-            {[["pipeline","Pipeline"],["baixas","Dar baixa"],["orcamentos","Orçamentos"],["contratos","Contratos"],["tarefas","Tarefas"],["reports","Relatórios"]].map(([id,label])=>(
+            {[["pipeline","Pipeline"],["placar","Placar de meta"],["baixas","Dar baixa"],["orcamentos","Orçamentos"],["contratos","Contratos"],["tarefas","Tarefas"],["reports","Relatórios"]].map(([id,label])=>(
               <div key={id} className={`nav-item${activePage===id?" active":""}`} onClick={()=>{ setActivePage(id); setSelected(null); if (id==="baixas") recarregarBaixas(); }}>
                 <div className="nav-dot"/>{label}
                 {id==="baixas" && baixasPendentes.length>0 && (
@@ -3230,7 +3231,7 @@ export default function LeBlancCRM() {
 
         <div className="main">
           <div className="topbar">
-            <div className="tbtitle">{({reports:"Relatórios",orcamentos:"Orçamentos",contratos:"Contratos",tarefas:"Tarefas",baixas:"Dar baixa"})[activePage]||"Pipeline de Vendas"}</div>
+            <div className="tbtitle">{({placar:"Placar de meta",reports:"Relatórios",orcamentos:"Orçamentos",contratos:"Contratos",tarefas:"Tarefas",baixas:"Dar baixa"})[activePage]||"Pipeline de Vendas"}</div>
             <div className="tbr">
               <div className="sbox2">
                 <span className="search-icon">⌕</span>
@@ -3257,7 +3258,9 @@ export default function LeBlancCRM() {
             <div className="kpi"><div className="klabel">Fechados este mês</div><div className="kval">{kpis.fechadosMes}</div><div className="kdelta green">este mês</div></div>
           </div>
 
-          {["orcamentos","contratos"].includes(activePage) ? (
+          {activePage === "placar" ? (
+            <PlacarMeta supabase={supabase} isGerente={isGerente} vendedores={vendedoresDisponiveis} vendorName={user?.vendor_name} onIrPara={(id)=>{ setActivePage(id); setSelected(null); }}/>
+          ) : ["orcamentos","contratos"].includes(activePage) ? (
             <CentralComercial key={activePage} tipo={activePage} leads={leads}/>
           ) : activePage === "reports" ? (
             <Reports leads={leads} isGerente={isGerente} vendorName={user?.vendor_name} vendedoresDisponiveis={vendedoresDisponiveis}/>
